@@ -1,17 +1,16 @@
-# Byte-compiled / cache
 __pycache__/
 *.py[cod]
 *$py.class
-
-# Virtual environments
+.pytest_cache/
 .venv/
 venv/
 env/
-ENV/
-
-# System & IDE
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
 .DS_Store
-Thumbs.db
 .vscode/
 .idea/
 *.log

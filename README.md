@@ -1,105 +1,87 @@
-# Bank Marketing Dataset — Data Science Project
+# Bank Marketing ML Analytics (`v1.0.0`)
 
-> **Course Assignment** | Classification · Feature Engineering · Data Visualization  
-> **Dataset:** [Kaggle — Bank Marketing Dataset (janiobachmann)](https://www.kaggle.com/datasets/janiobachmann/bank-marketing-dataset)
+![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
+![SQLite WAL](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
+![Docker Hardened](https://img.shields.io/badge/Docker-NonRoot%20ReadOnly-2496ED?logo=docker&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
----
+Production customer term-deposit propensity analytics platform and REST inference service trained directly on the 11,162-row [Bank Marketing dataset](bank.csv) with real stratified holdout ROC-AUC evaluation, explainable top-driver attribution, SQLite WAL lead scoring CRM persistence, offline scikit-learn benchmark charts, and CSP-hardened UI.
 
-## Project Structure
+## Live Demo & Screenshot
 
+![Bank Marketing ML Analytics Workbench](docs/screenshot.png)
+
+![Bank Marketing ML Analytics Demo](docs/demo.gif)
+
+## Architecture Flow
+
+```mermaid
+flowchart LR
+    A[(bank.csv 11,162 Customer Rows)] --> B[80/20 Stratified Standardizer & L2 Logistic Regression]
+    B --> C[Holdout ROC-AUC & Job Cohort Evaluator]
+    B --> D[POST /api/predict Propensity Engine]
+    D --> E[(SQLite WAL Lead Scoring Ledger)]
+    C --> F[Canvas ROC & Cohort Bar Plotter UI]
+    G[scripts/analysis.py & scripts/visualize.py] --> H[model_dashboard.png & dashboard.png]
 ```
-DAV FINAL/
-├── bank.csv            ← Dataset (download separately — see below)
-├── analysis.py         ← Task 1: Classification pipeline → model_dashboard.png
-├── visualize.py        ← Task 2: Visualization dashboard → dashboard.png
-├── index.html          ← Interactive HTML report (opens in any browser)
-├── requirements.txt    ← Python dependencies
-└── README.md
-```
 
----
+## Quick Start
 
-## Setup
+### 1. Local Python CLI & Live Server
 
-### 1. Install dependencies
 ```bash
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
+# Populate BANK_API_KEY and SESSION_SECRET in .env
+set -a && source .env && set +a
+
+# CLI holdout evaluation on bank.csv
+python main.py evaluate --csv ./bank.csv
+
+# Start live FastAPI Propensity Workbench
+python main.py serve
 ```
 
-### 2. Download the dataset
-1. Go to: https://www.kaggle.com/datasets/janiobachmann/bank-marketing-dataset
-2. Click **Download** and extract the ZIP
-3. Rename the CSV to **`bank.csv`** and place it in this folder
+Static exploratory charts (`dashboard.png`, `model_dashboard.png`) can be regenerated offline with:
 
----
-
-## Run
-
-### Task 2 — Data Visualization Dashboard
 ```bash
-python3 visualize.py
+pip install -r requirements-train.txt
+python scripts/visualize.py && python scripts/analysis.py
 ```
-Generates **`dashboard.png`** — a 10-chart data insights dashboard covering:
-- Target class distribution
-- Deposit rate by job type
-- Age & account balance distributions
-- Call duration by outcome
-- Monthly deposit rate & contact volume
-- Previous campaign outcome analysis
-- Contact method & education breakdowns
-- Feature correlation heatmap
 
-### Task 1 — Classification Model Pipeline
+### 2. Hardened Docker & Compose
+
 ```bash
-python3 analysis.py
+cp .env.example .env
+docker compose up --build -d
 ```
-Generates **`model_dashboard.png`** — model performance report including:
-- Grouped bar chart comparing all metrics across 4 models
-- 5-fold cross-validated ROC-AUC chart
-- ROC curves for all models
-- Confusion matrix (best model)
-- Feature importance (Random Forest)
-- Full metrics summary table
 
-### View Report
-Open `index.html` in any browser — it automatically loads the two generated PNGs.
+Or standalone `docker run`:
 
----
+```bash
+docker build -t bank-marketing-ml-analytics:v1.0.0 .
+docker run -d \
+  --read-only \
+  --user 1000:1000 \
+  --cap-drop=ALL \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  -v bank_data:/app/data \
+  --env-file .env \
+  -p 8080:8080 \
+  bank-marketing-ml-analytics:v1.0.0
+```
 
-## Results Summary
+### 3. Kubernetes, Render & VM
 
-| Model | Accuracy | F1 Score | ROC-AUC | CV AUC |
-|---|---|---|---|---|
-| Logistic Regression | 79.18% | 77.17% | 0.8814 | 0.8798 ± 0.0064 |
-| Decision Tree | 81.37% | 80.52% | 0.8775 | 0.8763 ± 0.0085 |
-| Random Forest | 84.24% | 83.79% | 0.9081 | 0.9056 ± 0.0066 |
-| **Gradient Boosting ★** | **84.33%** | **83.93%** | **0.9181** | **0.9143 ± 0.0068** |
+- Kubernetes manifests with non-root read-only securityContext: `kubectl apply -f k8s/deployment.yaml`
+- Render Blueprint: `render.yaml`
+- Ubuntu systemd bootstrap: `deploy/vm/bootstrap.sh`
 
-**Best Model:** Gradient Boosting — ROC-AUC = 0.9181, F1 = 0.8393
+## Testing
 
----
-
-## Feature Engineering
-
-Four new features were engineered:
-
-| Feature | Description |
-|---|---|
-| `has_previous` | 1 if client was contacted in a previous campaign |
-| `contacted_before` | 1 if `pdays ≠ -1` (was reached in campaign window) |
-| `balance_log` | Log-transformed account balance (reduces right-skew) |
-| `age_group` | Age binned into 5 ordinal groups |
-
----
-
-## Key Insights
-
-- 📞 **Call duration** is the single strongest predictor of subscription
-- 🔄 Clients with **previous campaign success** convert at >60%
-- 👴 **Retired clients** and **students** show highest subscription rates
-- 📅 **March, September, October** have highest conversion months
-- 📱 **Cellular contact** outperforms telephone (54.3% vs 50.4%)
-
----
-
-*Dataset: Kaggle (janiobachmann) | Models: scikit-learn | Python 3.12*
+```bash
+pytest -v
+```

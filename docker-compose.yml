@@ -1,0 +1,22 @@
+services:
+  bank-analytics:
+    build: .
+    container_name: bank-marketing-ml-analytics
+    read_only: true
+    user: "1000:1000"
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - bank_data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+volumes:
+  bank_data:

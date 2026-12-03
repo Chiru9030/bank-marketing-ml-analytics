@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: bank-marketing-ml-analytics
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: BANK_API_KEY
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: /tmp/bank_predictions.db

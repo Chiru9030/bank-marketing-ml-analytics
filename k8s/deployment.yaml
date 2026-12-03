@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bank-marketing-ml-analytics
+  labels:
+    app: bank-marketing-ml-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bank-marketing-ml-analytics
+  template:
+    metadata:
+      labels:
+        app: bank-marketing-ml-analytics
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: bank-analytics
+          image: ghcr.io/chiru9030/bank-marketing-ml-analytics:v1.0.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: bank-analytics-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data-vol
+              mountPath: /app/data
+            - name: tmp-vol
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: data-vol
+          emptyDir: {}
+        - name: tmp-vol
+          emptyDir:
+            medium: Memory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bank-marketing-ml-analytics
+spec:
+  selector:
+    app: bank-marketing-ml-analytics
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080

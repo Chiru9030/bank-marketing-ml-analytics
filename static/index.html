@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Marketing ML Analytics v1.0 | Propensity Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Bank Marketing ML Analytics <span class="badge">v1.0.0 LIVE MODEL</span></h1>
+      <p class="subtitle">Real 11,162-Row Holdout Evaluation &bull; Term-Deposit Propensity Scorer &bull; SQLite WAL Lead CRM</p>
+    </div>
+    <div class="nav-links">
+      <a href="/report" target="_blank" rel="noopener noreferrer" class="btn">Static Report</a>
+      <a href="/presentation" target="_blank" rel="noopener noreferrer" class="btn">Presentation</a>
+      <span class="pill">ROC-AUC: <strong id="topAucBadge">--</strong></span>
+      <span class="pill">Scored Leads: <strong id="scoredLeadsBadge">0</strong></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel auth-panel">
+      <div class="auth-row">
+        <label for="apiKeyInput">Analytics API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="Enter BANK_API_KEY" autocomplete="off" />
+        <button id="authBtn" type="button" class="btn primary">Unlock Workbench</button>
+        <span id="authStatus" class="status-text">Locked</span>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Holdout Accuracy</span><strong id="kpiAcc">--</strong></div>
+      <div class="kpi-card"><span>Precision</span><strong id="kpiPrec">--</strong></div>
+      <div class="kpi-card"><span>Recall</span><strong id="kpiRec">--</strong></div>
+      <div class="kpi-card"><span>F1 Score</span><strong id="kpiF1">--</strong></div>
+      <div class="kpi-card"><span>Dataset Rows</span><strong id="kpiRows">--</strong></div>
+    </section>
+
+    <div class="grid-two">
+      <section class="panel">
+        <h2>Live Customer Term-Deposit Propensity Scorer</h2>
+        <div class="controls-row">
+          <button id="presetHighBtn" type="button" class="btn safe-outline">Load High-Propensity Lead</button>
+          <button id="presetLowBtn" type="button" class="btn warn-outline">Load Low-Propensity Lead</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label for="ageInput">Age</label><input id="ageInput" type="number" min="18" max="100" value="44" /></div>
+          <div class="field">
+            <label for="jobInput">Occupation</label>
+            <select id="jobInput">
+              <option value="management">management</option>
+              <option value="retired">retired</option>
+              <option value="student">student</option>
+              <option value="technician">technician</option>
+              <option value="blue-collar">blue-collar</option>
+              <option value="admin.">admin.</option>
+              <option value="services">services</option>
+            </select>
+          </div>
+          <div class="field"><label for="balanceInput">Account Balance ($)</label><input id="balanceInput" type="number" value="3850" /></div>
+          <div class="field"><label for="durationInput">Call Duration (sec)</label><input id="durationInput" type="number" min="0" value="620" /></div>
+          <div class="field">
+            <label for="contactInput">Contact Channel</label>
+            <select id="contactInput">
+              <option value="cellular">cellular</option>
+              <option value="telephone">telephone</option>
+              <option value="unknown">unknown</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="poutcomeInput">Previous Campaign</label>
+            <select id="poutcomeInput">
+              <option value="success">success</option>
+              <option value="failure">failure</option>
+              <option value="other">other</option>
+              <option value="unknown">unknown</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="housingInput">Housing Loan</label>
+            <select id="housingInput"><option value="no">no</option><option value="yes">yes</option></select>
+          </div>
+          <div class="field">
+            <label for="educationInput">Education</label>
+            <select id="educationInput">
+              <option value="tertiary">tertiary</option>
+              <option value="secondary">secondary</option>
+              <option value="primary">primary</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="predictBtn" type="button" class="btn primary full-btn">Score Term-Deposit Propensity</button>
+
+        <div id="predictResultBox" class="result-card hidden">
+          <div class="result-header">
+            <span id="predHeadline" class="result-title">Propensity Output</span>
+            <span id="predTierBadge" class="tier-pill">MEDIUM</span>
+          </div>
+          <div class="prob-big" id="predProbText">--%</div>
+          <p id="predDriversText" class="drivers-line"></p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Holdout ROC Curve &amp; Cohort Conversion Rates</h2>
+        <canvas id="rocCanvas" width="580" height="310"></canvas>
+        <p class="hint" id="rocSummaryLine">Unlock workbench to load live ROC curve &amp; bank.csv cohort conversion rates.</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="table-header">
+        <h2>SQLite WAL Campaign Lead Scoring Ledger</h2>
+        <button id="refreshLeadsBtn" type="button" class="btn">Refresh Ledger</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Age / Job</th>
+              <th>Balance</th>
+              <th>Duration</th>
+              <th>Channel / Prev</th>
+              <th>Probability</th>
+              <th>Tier</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody">
+            <tr><td colspan="9" class="empty-cell">Unlock workbench to inspect campaign scoring history.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
